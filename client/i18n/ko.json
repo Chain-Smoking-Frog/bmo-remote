@@ -1,6 +1,10 @@
 {
   "remote": {
     "title": {
+      "terminal_settings": "터미널 설정",
+      "settings_screen": "화면",
+      "settings_clipboard": "복사와 붙여넣기",
+      "settings_mouse": "마우스",
       "remote": "원격",
       "desktop": "데스크탑",
       "remote_desktop": "원격 · 데스크탑",
@@ -8,6 +12,14 @@
       "terminal_page": "원격 · {name}"
     },
     "label": {
+      "copy_on_select": "선택하면 바로 복사",
+      "strip_trailing_spaces": "복사할 때 줄 끝 공백 지우기",
+      "confirm_paste": "제어 문자 붙여넣기 전에 확인",
+      "right_click": "우클릭",
+      "middle_click": "가운데 클릭",
+      "click_none": "없음",
+      "click_paste": "붙여넣기",
+      "click_extend": "선택 늘리기",
       "extra_keys": "보조 키",
       "font_size": "글자 크기",
       "input_mode": "조작 방식",
@@ -55,6 +67,7 @@
       "key_up": "위"
     },
     "status": {
+      "clipboard_blocked": "브라우저가 클립보드 읽기를 막았습니다. {keys}로 붙여넣어 주세요.",
       "connecting": "연결하는 중",
       "connection_ended": "연결이 종료되었습니다",
       "no_sessions": "열린 세션 없음",
