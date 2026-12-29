@@ -109,6 +109,8 @@
     | Type | From | Meaning |
     |---|---|---|
     | `resize` | browser | the terminal's new columns and rows |
+    | `mouse` | browser | asks where the session's pointer goes, and for the paste buffer where it says so |
+    | `mouse` | service | whether the program uses the mouse, whether the pane shows its history, and the buffer asked for |
     | `ready` | service | the attach client stands; carries the id and the size |
     | `exit` | service | the session has ended |
     | `error` | service | what went wrong, as a code and an English sentence |
