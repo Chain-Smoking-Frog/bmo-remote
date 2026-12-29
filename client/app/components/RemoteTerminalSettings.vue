@@ -1,6 +1,6 @@
 <template>
   <!-- The terminal's settings (docs/screen.md, 「A terminal tab」), each applied and kept as it is chosen. -->
-  <SettingsDialog v-model:open="open" :title="$t('remote.title.terminal_settings')">
+  <SettingsDialog v-model:open="open" :title="$t('remote.title.terminal_settings')" :content="{ onCloseAutoFocus: closeAutoFocus }">
     <SettingsGroup :title="$t('remote.title.settings_screen')">
       <SettingsRow :label="$t('remote.label.font_size')">
         <ChoiceSelect
@@ -62,6 +62,7 @@
 import {
   TERMINAL_FONT_SIZES,
   TERMINAL_PADDINGS,
+  claimTerminalKeyboard,
   useTerminalExtraKeys,
   useTerminalFontSize,
   useTerminalPadding
@@ -90,6 +91,11 @@ const narrow = useNarrow();
 const extraKeysShown = computed(() => extraKeys.choice.value ?? narrow.value);
 
 onMounted(() => extraKeys.restore());
+
+// The keyboard goes back to the shown terminal rather than to the menu's button.
+function closeAutoFocus(event: Event): void {
+  if (claimTerminalKeyboard()) event.preventDefault();
+}
 
 const fontSizes = TERMINAL_FONT_SIZES.map((size) => ({ value: size, label: `${size}px` }));
 const paddings = TERMINAL_PADDINGS.map((size) => ({ value: size, label: `${size}px` }));

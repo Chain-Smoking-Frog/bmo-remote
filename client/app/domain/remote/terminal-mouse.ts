@@ -95,6 +95,8 @@ export function attachTerminalMouse(term: Terminal, options: TerminalMouseOption
   let pressed: Cell | null = null;
   let drag: Drag | null = null;
   let selected: string | null = null;
+  // The text the selection made again here holds, for as long as that selection stands.
+  let mirrored: string | null = null;
   let right: RightPress | null = null;
   let menuFollowsRightPress = false;
   let middle: MiddlePress | null = null;
@@ -161,9 +163,11 @@ export function attachTerminalMouse(term: Terminal, options: TerminalMouseOption
       text !== "" &&
       (press === release
         ? selectOnRow(made.press, text)
-        : selectWhereSame(from, to + 1, text) || selectWhereSame(from, to, text));
+        // Without the end cell first: compared with blanks trimmed, one blank too many would pass too.
+        : selectWhereSame(from, to, text) || selectWhereSame(from, to + 1, text));
 
-    if (!found) term.clearSelection();
+    if (found) mirrored = text;
+    else term.clearSelection();
   }
 
   function keepsSelection(): boolean {
@@ -193,6 +197,8 @@ export function attachTerminalMouse(term: Terminal, options: TerminalMouseOption
       await options.pasteText(text);
     } else if (action === "extend" && press.selection) {
       const run = extendSelection(press.selection, press.cell, term.cols);
+
+      mirrored = null;
 
       term.select(run.column, run.row, run.length);
 
@@ -299,6 +305,7 @@ export function attachTerminalMouse(term: Terminal, options: TerminalMouseOption
     if (event.button === 0) {
       drag = null;
       selected = null;
+      mirrored = null;
       pressed = cellAt(event);
     } else if (event.button === 2 && terminalSettings().rightClick !== "none") {
       const cell = cellAt(event);
@@ -335,6 +342,12 @@ export function attachTerminalMouse(term: Terminal, options: TerminalMouseOption
   });
   // The screen is tmux's again once what came with the selection has been written.
   const written = term.onWriteParsed(() => {
+    // tmux draws the live screen after a drag through history: the cells then hold other words.
+    if (mirrored !== null && comparableText(term.getSelection()) !== mirrored) {
+      term.clearSelection();
+      mirrored = null;
+    }
+
     if (selected === null || !drag) return;
 
     mirrorSelection(drag, selected);
