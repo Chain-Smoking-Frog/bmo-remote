@@ -31,6 +31,7 @@
       "user": "User"
     },
     "action": {
+      "paste": "Paste",
       "connect": "Connect",
       "disconnect": "Disconnect",
       "end": "End",
@@ -66,6 +67,7 @@
       "waking": "Waking the desktop · try {tries} again, {seconds} seconds passed"
     },
     "message": {
+      "paste_control": "The text holds control characters. Paste it?",
       "disconnect_desktop": "The desktop session stays on the machine.",
       "end_many": "Every program running in them is ended too.",
       "end_one": "Every program running in it is ended too."

@@ -31,6 +31,7 @@
       "user": "사용자"
     },
     "action": {
+      "paste": "붙여넣기",
       "connect": "연결",
       "disconnect": "연결 끊기",
       "end": "종료",
@@ -66,6 +67,7 @@
       "waking": "절전 해제 중 · {tries}번째 재시도, {seconds}초 경과"
     },
     "message": {
+      "paste_control": "붙여넣을 글에 제어 문자가 있습니다. 붙여넣을까요?",
       "disconnect_desktop": "데스크탑 세션은 이 기기에 그대로 남습니다.",
       "end_many": "그 안에서 실행 중인 프로그램도 모두 종료됩니다.",
       "end_one": "그 안에서 실행 중인 프로그램도 모두 종료됩니다."

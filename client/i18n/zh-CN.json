@@ -31,6 +31,7 @@
       "user": "用户"
     },
     "action": {
+      "paste": "粘贴",
       "connect": "连接",
       "disconnect": "断开",
       "end": "结束",
@@ -66,6 +67,7 @@
       "waking": "正在唤醒 · 第 {tries} 次重试，已过 {seconds} 秒"
     },
     "message": {
+      "paste_control": "要粘贴的文本包含控制字符。要粘贴吗？",
       "disconnect_desktop": "桌面会话会继续保留在这台设备上。",
       "end_many": "其中正在运行的程序也会全部结束。",
       "end_one": "其中正在运行的程序也会全部结束。"
