@@ -1,7 +1,38 @@
 // The rules the right and middle buttons follow (docs/remote.md, 「The terminal interface」).
-import { expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 
-import { cellRun, comparableText, decideMiddleClick, extendSelection } from "../app/domain/remote/terminal-mouse";
+import { attachTerminalMouse, cellRun, comparableText, decideMiddleClick, extendSelection } from "../app/domain/remote/terminal-mouse";
+import { DEFAULT_TERMINAL_SETTINGS, useTerminalSettings } from "../app/domain/remote/terminal-settings";
+
+import type { Terminal } from "@xterm/xterm";
+import type { MouseState } from "../app/domain/remote/terminal-mouse";
+
+class PointerPress extends Event {
+  readonly button: number;
+
+  constructor(type: string, init: { button: number }) {
+    super(type, { bubbles: true, cancelable: true });
+    this.button = init.button;
+  }
+}
+
+// Every test file shares one global object, so the stand-ins are taken away once this file's tests are done.
+const page = new EventTarget();
+const stubbed = ["window", "MouseEvent"] as const;
+const before = new Map(stubbed.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+
+beforeAll(() => {
+  Object.assign(globalThis, { window: page, MouseEvent: PointerPress });
+});
+
+afterAll(() => {
+  useTerminalSettings().change(DEFAULT_TERMINAL_SETTINGS);
+
+  for (const [name, descriptor] of before) {
+    if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+    else Reflect.deleteProperty(globalThis, name);
+  }
+});
 
 // Cells 4 up to 8 of row 1, in a terminal 10 wide.
 const selection = { start: { x: 4, y: 1 }, end: { x: 8, y: 1 } };
@@ -31,4 +62,41 @@ test("a held middle click goes to a program using the mouse, or unanswered, and 
 
 test("the terminal's selection and tmux's compare alike whatever their line ends", () => {
   expect(comparableText("one  \r\ntwo\r\n")).toBe(comparableText("one\ntwo"));
+});
+
+test("a middle click handed to the program after its release leaves the next one outside the terminal alone", async () => {
+  let overTerminal = true;
+  let answer: (state: MouseState) => void = () => {};
+  const asked = new Promise<MouseState>((resolve) => {
+    answer = resolve;
+  });
+  const host = Object.assign(new EventTarget(), { contains: () => overTerminal });
+
+  useTerminalSettings().change({ middleClick: "none" });
+
+  const detach = attachTerminalMouse({ onWriteParsed: () => ({ dispose() {} }) } as unknown as Terminal, {
+    host: host as unknown as HTMLElement,
+    ask: () => asked,
+    copySelection() {},
+    pasteText: async () => {},
+    onTerminalSelection: () => () => {},
+    clipboardBlocked() {}
+  });
+  const seen: string[] = [];
+
+  for (const type of ["mousedown", "mouseup"]) page.addEventListener(type, () => seen.push(type));
+
+  const click = () => ["mousedown", "mouseup"].map((type) => page.dispatchEvent(new PointerPress(type, { button: 1 })));
+
+  // Both held until the service says the program uses the mouse, then handed over.
+  expect(click()).toEqual([false, false]);
+  expect(seen).toEqual([]);
+  answer({ program: true, scrolled: false });
+  await asked;
+  expect(seen).toEqual(["mousedown", "mouseup"]);
+
+  overTerminal = false;
+  expect(click()).toEqual([true, true]);
+  expect(seen).toEqual(["mousedown", "mouseup", "mousedown", "mouseup"]);
+  detach();
 });

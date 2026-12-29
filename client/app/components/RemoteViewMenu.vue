@@ -60,7 +60,6 @@ function closeAutoFocus(event: Event): void {
   if (settingsOpen.value || claimTerminalKeyboard()) event.preventDefault();
 }
 
-
 // The phone's keyboard goes into the shown view: the desktop's own input, or the shown terminal.
 function raiseKeyboard(): void {
   if (props.view === "desktop") showKeyboard();

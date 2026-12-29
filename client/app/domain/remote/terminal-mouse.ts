@@ -224,10 +224,10 @@ export function attachTerminalMouse(term: Terminal, options: TerminalMouseOption
     press.decision = decision;
 
     if (decision === "forward") {
+      middle = null;
       replay(press.target, press.down);
 
       if (press.up) replay(press.target, press.up);
-      else middle = null;
 
       return;
     }
